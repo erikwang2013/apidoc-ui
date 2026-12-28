@@ -162,7 +162,7 @@ export const copyTextToClipboard = (text: string): boolean => {
  */
 export const textToHtml = (text: string): string => {
   if (!text) return ''
-  return text
+  return (typeof text === 'string' ? text : String(text))
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -172,6 +172,8 @@ export const textToHtml = (text: string): string => {
     .replace(/\r\n|\r|\n/g, '<br>')
 }
 
+const UNSAFE_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
 // 获取对象中指定key的值
 export const getObjectValueByKey = (key: string, obj: ObjectType<any>): any => {
   let value = obj
@@ -179,7 +181,7 @@ export const getObjectValueByKey = (key: string, obj: ObjectType<any>): any => {
   const keysArr = key.indexOf('.') > -1 ? key.split('.') : [key]
   for (let i = 0; i < keysArr.length; i++) {
     const k = keysArr[i]
-    if (value === null || value === undefined || typeof value !== 'object') {
+    if (UNSAFE_OBJ_KEYS.has(k) || value === null || value === undefined || typeof value !== 'object') {
       return undefined
     }
     value = value[k]
@@ -225,7 +227,14 @@ export const checkStringRules = (value: string, rules: InputRuleItem[]): string 
         message = rule.message
         break
       } else if (rule.pattern) {
-        const reg = new RegExp(rule.pattern)
+        let reg: RegExp
+        try {
+          reg = new RegExp(rule.pattern)
+        } catch (e) {
+          // 非法正则按校验失败处理，避免生成器/编辑器整页崩溃
+          message = rule.message
+          break
+        }
         if (!reg.test(value)) {
           message = rule.message
           break
@@ -297,9 +306,11 @@ export const replaceStringByParam = (text: string, param: ObjectType<any>): stri
 }
 
 export const downloadFile = (url: string, fileName = 'downloadFile') => {
+  if (!isSafeDownloadUrl(url)) return
   const a = document.createElement('a')
   a.style.display = 'none'
   a.setAttribute('target', '_blank')
+  a.setAttribute('rel', 'noopener')
   a.setAttribute('download', fileName)
   a.href = url
   document.body.appendChild(a)

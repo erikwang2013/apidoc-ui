@@ -19,23 +19,35 @@ export const mergeGlobalParams = (
   appKey: string,
 ) => {
   paramTypeKeys.forEach((key) => {
-    if (globalParams && globalParams[key] && globalParams[key]?.length) {
-      globalParams[key]?.forEach((item) => {
-        if (
-          item.name &&
-          item.value &&
-          (!item.appKey || item.appKey === 'all' || item.appKey === appKey) &&
-          !json[key][item.name] &&
-          json[key][item.name] != 0 &&
-          typeof json[key][item.name] != 'boolean'
-        ) {
-          json[key][item.name] =
-            feConfig.HTTP.ENCODEURICOMPONENT !== false && key != ParamTypeEnum.BODY
-              ? encodeURIComponent(item.value)
-              : item.value
-        }
-      })
+    const target: any = json[key]
+    if (!target || !(globalParams && globalParams[key] && globalParams[key]?.length)) {
+      return
     }
+    const isFormData = typeof FormData !== 'undefined' && target instanceof FormData
+    globalParams[key]?.forEach((item) => {
+      if (
+        !item.name ||
+        !item.value ||
+        (item.appKey && item.appKey !== 'all' && item.appKey !== appKey)
+      ) {
+        return
+      }
+      const value =
+        feConfig.HTTP.ENCODEURICOMPONENT !== false && key != ParamTypeEnum.BODY
+          ? encodeURIComponent(item.value)
+          : item.value
+      if (isFormData) {
+        if (!target.has(item.name)) target.append(item.name, value)
+        return
+      }
+      if (
+        !target[item.name] &&
+        target[item.name] != 0 &&
+        typeof target[item.name] != 'boolean'
+      ) {
+        target[item.name] = value
+      }
+    })
   })
   return json
 }

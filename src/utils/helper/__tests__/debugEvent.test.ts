@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { handleRequestEvent } from '../debugEvent'
 import type { ApiDetailEventItem } from '/@/api/apidocApi/types'
+
+vi.mock('/@/utils/http/axios', () => ({
+  default: () => Promise.reject({ message: 'boom' }),
+}))
 
 const baseConfig = () => ({
   params: { existing: '1' },
@@ -47,5 +51,16 @@ describe('handleRequestEvent', () => {
     expect(result.status).toBe('success')
     expect(result.config.params.obj).toEqual({ a: 1 })
     expect(result.config.params.copy).toBe('1')
+  })
+
+  it('turns non-string rejection reasons into a renderable message', async () => {
+    const eventList = [
+      { event: 'ajax', url: 'https://example.com/hook', value: { a: 1 } },
+    ] as unknown as ApiDetailEventItem[]
+
+    const result = await handleRequestEvent(eventList, baseConfig())
+
+    expect(result.status).toBe('error')
+    expect(result.list[0]).toMatchObject({ event: 'ajax', status: 'error', message: 'boom' })
   })
 })
