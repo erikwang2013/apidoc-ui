@@ -3,6 +3,12 @@
 本项目记录所有值得注意的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [3.4.3] - 2026-12-29
+
+### Changed
+
+- 将 UIC-1 升级指南从 `docs/superpowers/guides/` 移至 `docs/uic1-upgrade.md`，并更新 README 链接。
+
 ## [3.4.2] - 2026-12-29
 
 ### Security
