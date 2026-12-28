@@ -34,6 +34,7 @@
   import { useRoute } from 'vue-router'
   import { AxiosError } from 'axios'
   import { handleApidocHttpError } from '/@/utils/http/axios/handleError'
+  import { safeDecodeURIComponent } from '/@/utils/helper'
   import Markdown, { MdAnchor } from '/@/components/Markdown'
 
   const route = useRoute()
@@ -68,9 +69,10 @@
         appKey: query.appKey ? (query.appKey as string) : appStore.appKey,
         path: query.key as string,
         lang: query.lang ? (query.lang as string) : appStore.lang,
+        shareKey: query.shareKey ? (query.shareKey as string) : appStore.shareKey,
       })
       .then((doc) => {
-        state.title = decodeURIComponent(query.title as string)
+        state.title = safeDecodeURIComponent(query.title)
         state.detail = doc.content
         state.loading = false
       })

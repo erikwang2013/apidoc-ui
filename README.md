@@ -3,7 +3,7 @@
 # ApiDoc UI
 
 [![Release](https://img.shields.io/github/v/release/erikwang2013/apidoc-ui?color=6C5CE7)](https://github.com/erikwang2013/apidoc-ui/releases)
-![Version](https://img.shields.io/badge/version-3.4.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-3.4.2-6C5CE7)
 ![Backends](https://img.shields.io/badge/backends-PHP%20%7C%20Go%20%7C%20Rust-6C5CE7)
 ![UIC-1](https://img.shields.io/badge/UIC--1-contract%201.0-6C5CE7)
 
@@ -153,6 +153,7 @@ window.apidocFeConfig = {
 ## 安全说明
 
 - 页面 CSP 由 `config/vite/plugins/csp.ts` 在启动/构建时生成 nonce：脚本需带 nonce，或由受信任脚本通过 `strict-dynamic` 动态加载（`config.js`、`LOAD_SCRIPTS`）。`unsafe-eval` 仅因 better-mock 解析占位符参数需要，模板参数已由 `src/utils/helper/safeMock.ts` 白名单校验。
+- 内嵌页面消息桥仅接受同源 `postMessage` 且只分派白名单事件；错误详情 iframe 仅允许 `http` / `https` 地址。
 - 授权 token 存放在 localStorage（按 host + appKey/global 作用域隔离），XSS 可直接读取。若要彻底消除该风险，需要后端改为 `Set-Cookie`（HttpOnly / Secure / SameSite）并在 PHP/Go/Rust 三端同时落地；前端已按 `HTTP.WITHCREDENTIALS` 携带凭证。
 - 协议调试会把用户填写的 target 交给后端连接，SSRF 白名单必须由后端执行；契约用例见 `contract/uic-1/fixtures/debug.json` 的 `debug-send-denied`。
 

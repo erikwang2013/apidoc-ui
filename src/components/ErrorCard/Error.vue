@@ -15,6 +15,7 @@
 <script lang="ts" setup>
   import { WarningOutlined } from '@ant-design/icons-vue'
   import { AxiosError } from 'axios'
+  import { buildErrorIframeUrl } from './helper'
 
   const props = withDefaults(
     defineProps<{
@@ -39,30 +40,7 @@
     const error = props.error
     return error.response && error.response.status ? error.response.status : 500
   })
-  const errorIframeUrl = computed(() => {
-    const error = props.error
-    if (
-      error.config &&
-      error.response &&
-      (error.response.status == 500 || error.message == 'Network Error')
-    ) {
-      let urlParams = ''
-      if (error.config.method == 'post' && error.config.data) {
-        const data = JSON.parse(error.config.data)
-        for (const key in data) {
-          let val = encodeURIComponent(data[key])
-          if (val) {
-            const fh = urlParams ? '&' : '?'
-            urlParams += `${fh}${key}=${val}`
-          }
-        }
-      }
-      let url = (error.config.baseURL as string) + error.config.url + urlParams
-
-      return url
-    }
-    return ''
-  })
+  const errorIframeUrl = computed(() => buildErrorIframeUrl(props.error))
 </script>
 <style lang="less" scoped>
   .error-box {

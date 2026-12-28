@@ -22,6 +22,7 @@ export interface EventResult {
 export interface ResultListItem extends ApiDetailEventItem {
   status: ResultStatus
   message?: string
+  realValue?: any
 }
 
 export interface DebugEventResult {
@@ -247,9 +248,9 @@ const events: EventItem = {
         if (event.value) {
           let paramsValue = {},
             bodyValue = {}
-          if (event.value?.indexOf('query.') > -1) {
+          if (typeof event.value === 'string' && event.value.indexOf('query.') > -1) {
             paramsValue = getObjectValueByKey(event.value, { query: requestParams })
-          } else if (event.value?.indexOf('body.') > -1) {
+          } else if (typeof event.value === 'string' && event.value.indexOf('body.') > -1) {
             bodyValue = getObjectValueByKey(event.value, { body: requestBody })
           } else {
             if (ajaxOptions.method == 'GET') {
@@ -275,9 +276,9 @@ const events: EventItem = {
           for (let i = 0; i < event.before.length; i++) {
             const item = event.before[i]
             let itemValue = item.value
-            if (item.value && item.value?.indexOf('query.') > -1) {
+            if (typeof item.value === 'string' && item.value.indexOf('query.') > -1) {
               itemValue = getObjectValueByKey(item.value, { query: requestParams })
-            } else if (item.value && item.value?.indexOf('body.') > -1) {
+            } else if (typeof item.value === 'string' && item.value.indexOf('body.') > -1) {
               itemValue = getObjectValueByKey(item.value, { body: requestBody })
             }
             if (item.event === 'setQuery') {
@@ -310,7 +311,7 @@ const events: EventItem = {
               for (let i = 0; i < event.after.length; i++) {
                 const item = event.after[i]
                 let itemValue = item.value
-                if (item.value && item.value?.indexOf('res.') > -1) {
+                if (typeof item.value === 'string' && item.value.indexOf('res.') > -1) {
                   itemValue = getObjectValueByKey(item.value, { res: ajaxRes })
                 }
                 if (item.key && item.event === 'setQuery') {
@@ -362,35 +363,42 @@ export function handleRequestEvent(
     }
     if (!(eventList && eventList.length)) {
       resolve(result)
+      return
     }
-    const eventPromiseList: any = []
+    const eventPromiseList: { event: ApiDetailEventItem; promise: Promise<EventResult> }[] = []
     for (let i = 0; i < eventList.length; i++) {
       const item = eventList[i]
       let value: any = item.value
-      if (item.value && item.value?.indexOf('params.') > -1) {
+      if (typeof item.value === 'string' && item.value.indexOf('params.') > -1) {
         value = getObjectValueByKey(item.value, { params: deepClone(config.params) })
-      } else if (item.value && item.value?.indexOf('body.') > -1) {
+      } else if (typeof item.value === 'string' && item.value.indexOf('body.') > -1) {
         value = getObjectValueByKey(item.value, { body: deepClone(config.data) })
-      } else if (item.value && item.value?.indexOf('res.') > -1) {
+      } else if (typeof item.value === 'string' && item.value.indexOf('res.') > -1) {
         value = getObjectValueByKey(item.value, { res: res })
       }
-      if (events[item.event as ApiDebugEventName]) {
-        eventPromiseList.push(
-          events[item.event as ApiDebugEventName]({
+      const eventName = typeof item.event === 'string' ? item.event : ''
+      const handler = Object.prototype.hasOwnProperty.call(events, eventName)
+        ? events[eventName as ApiDebugEventName]
+        : undefined
+      if (typeof handler === 'function') {
+        eventPromiseList.push({
+          event: item,
+          promise: handler({
             event: item,
             config,
             value,
             result: res,
           }),
-        )
+        })
       }
     }
-    Promise.allSettled(eventPromiseList)
+    Promise.allSettled(eventPromiseList.map((item) => item.promise))
       .then((resList) => {
         let resJson = {}
         result.status = 'success'
         for (let i = 0; i < resList.length; i++) {
           const item = resList[i]
+          const eventItem = eventPromiseList[i].event
           if (item.status === 'fulfilled') {
             const itemRes = item.value
             resJson = { ...resJson, ...itemRes.config }
@@ -402,7 +410,6 @@ export function handleRequestEvent(
             })
           } else {
             result.status = 'error'
-            const eventItem = eventList[i]
             result.list.push({
               status: 'error',
               event: eventItem.event,

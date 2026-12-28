@@ -41,8 +41,7 @@
 <script setup lang="ts">
   import { useAppStore } from '/@/store/modules/app'
   import Search from '/@/layout/sider/Search.vue'
-  import apidocApi from '/@/api/apidocApi'
-  import { IResponse } from '/@/utils/http/axios/type'
+  import { getBackend } from '/@/backend/state'
   import { ApiMenusResult } from '/@/api/apidocApi/types'
   import type { TreeProps } from 'ant-design-vue'
   import { CopyrightCircleOutlined, FolderOutlined } from '@ant-design/icons-vue'
@@ -91,16 +90,17 @@
     fetchApiMenu()
   }
   const fetchApiMenu = () => {
-    apidocApi
-      .getApiMenus({
+    getBackend()
+      .menus({
         appKey: state.appKey,
+        lang: appStore.lang,
       })
-      .then((res: IResponse<ApiMenusResult>) => {
-        state.apiResData = res.data.data
+      .then((res: ApiMenusResult) => {
+        state.apiResData = res.data
         if (props.selectMode == 'controller') {
-          state.apiTreeData = filterApiData(res.data.data)
+          state.apiTreeData = filterApiData(res.data)
         } else {
-          state.apiTreeData = res.data.data
+          state.apiTreeData = res.data
         }
       })
   }

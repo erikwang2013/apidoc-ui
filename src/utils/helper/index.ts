@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { RouteLocationNormalizedLoaded } from 'vue-router'
 import { InputRuleItem } from '/@/api/globalApi/types'
 import { ObjectType } from '/#/index'
@@ -19,6 +20,16 @@ export const isSafeDownloadUrl = (url: unknown): url is string => {
     return ['http:', 'https:', 'blob:', 'data:'].includes(protocol)
   } catch {
     return false
+  }
+}
+
+/** 解码路由 query 中的标题等文本；已是明文（如含 %）时原样返回，避免 URIError */
+export const safeDecodeURIComponent = (value: unknown): string => {
+  if (typeof value !== 'string') return value == null ? '' : String(value)
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
   }
 }
 
@@ -158,22 +169,20 @@ export const textToHtml = (text: string): string => {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
     .replace(/ /g, '&nbsp;')
-    .replace(/\r\n/g, '<br>')
+    .replace(/\r\n|\r|\n/g, '<br>')
 }
 
 // 获取对象中指定key的值
 export const getObjectValueByKey = (key: string, obj: ObjectType<any>): any => {
   let value = obj
-  if (key && key.indexOf('.') > -1) {
-    const keysArr = key.split('.')
-    for (let i = 0; i < keysArr.length; i++) {
-      const k = keysArr[i]
-      if (k && typeof value === 'object') {
-        value = value[k]
-      }
+  if (!key) return value
+  const keysArr = key.indexOf('.') > -1 ? key.split('.') : [key]
+  for (let i = 0; i < keysArr.length; i++) {
+    const k = keysArr[i]
+    if (value === null || value === undefined || typeof value !== 'object') {
+      return undefined
     }
-  } else if (key) {
-    value = value[key]
+    value = value[k]
   }
   return value
 }
@@ -249,7 +258,7 @@ export const replaceAppConfigKeys = (app: AppObject, str: string): string => {
           if (text.indexOf(keyStr) > -1) {
             const reg = RegExpEscape(keyStr)
             const exp = new RegExp(reg, 'g')
-            text = text.replace(exp, item[key])
+            text = text.replace(exp, () => String(item[key]))
           }
         }
       } else {
@@ -281,7 +290,7 @@ export const replaceStringByParam = (text: string, param: ObjectType<any>): stri
     if (text.indexOf(keyStr) > -1) {
       const reg = RegExpEscape(keyStr)
       const exp = new RegExp(reg, 'g')
-      text = text.replace(exp, value)
+      text = text.replace(exp, () => String(value))
     }
   }
   return text

@@ -43,6 +43,7 @@
 
   import { useI18n } from '/@/hooks/useI18n'
   import { message } from 'ant-design-vue'
+  import { safeDecodeURIComponent } from '/@/utils/helper'
 
   const appStore = useAppStore()
   const route = useRoute()
@@ -76,7 +77,7 @@
   const renderTitle = (item) => {
     let title = item.meta.title
     if (item.query.title) {
-      title = decodeURIComponent(item.query.title)
+      title = safeDecodeURIComponent(item.query.title)
     }
     return title
   }
