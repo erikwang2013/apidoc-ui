@@ -33,7 +33,6 @@ export default (): Types => {
     if (routeParam && routeParam.length) {
       for (let i = 0; i < routeParam.length; i++) {
         const item = routeParam[i]
-        console.log(item.name)
 
         const placeholderKeys = [
           `/:${item.name}`,
@@ -255,7 +254,8 @@ export default (): Types => {
       // 处理body
       if (apiDetail.paramType == 'formdata' || apiDetail.paramType === 'form-data') {
         const formData = new FormData()
-        json.body.forEach((item) => {
+        const bodyRows: any[] = Array.isArray(json.body) ? json.body : []
+        bodyRows.forEach((item) => {
           if (item.type === 'file') {
             const fileList = item.default
             if (fileList && fileList.length) {

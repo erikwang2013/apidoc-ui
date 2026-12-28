@@ -231,7 +231,7 @@
     switch (action) {
       case 'openUrl':
         if (!isHttpUrl(params.url)) break
-        window.open(params.url, params.target || '_blank')
+        window.open(params.url, params.target || '_blank', 'noopener,noreferrer')
         break
       case 'copy':
         copyTextToClipboard(params.text)

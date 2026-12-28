@@ -202,7 +202,8 @@ export function blobDownload(name: string, text: string, mime = 'text/markdown;c
   const blob = new Blob([text], { type: mime })
   const url = URL.createObjectURL(blob)
   downloadFile(url, name)
-  URL.revokeObjectURL(url)
+  // 延迟回收：同步 revoke 可能取消尚未开始的下载
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 /**

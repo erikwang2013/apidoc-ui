@@ -61,7 +61,7 @@ export const handleQueryParams = (queryParams: ApiDetailParamItem[], prefix = ''
       const childrenList = handleQueryParams(item.children, fix)
       params = params.concat(childrenList)
     } else if (item.type == 'array' && item.children && item.children.length) {
-      const fix = `${item.name}[0]`
+      const fix = prefix ? `${prefix}[${item.name}][0]` : `${item.name}[0]`
       const childrenList = handleQueryParams(item.children, fix)
       params = params.concat(childrenList)
     } else {

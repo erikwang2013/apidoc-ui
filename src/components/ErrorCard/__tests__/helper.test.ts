@@ -35,4 +35,22 @@ describe('buildErrorIframeUrl', () => {
       buildErrorIframeUrl(errorOf({ method: 'get', url: 'data:text/html,<script>1</script>' })),
     ).toBe('')
   })
+
+  it('builds URL for network errors without a response and reuses existing query strings', () => {
+    const networkError = {
+      config: { method: 'get', baseURL: 'https://api.example.com/', url: 'err' },
+      message: 'Network Error',
+    } as any
+    expect(buildErrorIframeUrl(networkError)).toBe('https://api.example.com/err')
+    expect(
+      buildErrorIframeUrl(
+        errorOf({
+          method: 'post',
+          url: 'https://api.example.com/err?x=0',
+          data: '{"a":"1","b":"2"}',
+        }),
+      ),
+    ).toBe('https://api.example.com/err?x=0&a=1&b=2')
+    expect(buildErrorIframeUrl(errorOf({ method: 'get', url: '/err' }, { status: 404 }))).toBe('')
+  })
 })

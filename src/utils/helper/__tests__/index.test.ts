@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  checkStringRules,
   getObjectValueByKey,
   replaceAppConfigKeys,
   replaceStringByParam,
@@ -40,5 +41,21 @@ describe('helper/index', () => {
     expect(safeDecodeURIComponent('100%')).toBe('100%')
     expect(safeDecodeURIComponent(null)).toBe('')
     expect(safeDecodeURIComponent(undefined)).toBe('')
+  })
+
+  it('coerces non-string text and blocks prototype-chain keys', () => {
+    expect(textToHtml(123 as any)).toBe('123')
+    expect(textToHtml({ toString: () => '<x>' } as any)).toBe('&lt;x&gt;')
+    const obj = { a: { b: 1 } }
+    expect(getObjectValueByKey('__proto__', obj)).toBeUndefined()
+    expect(getObjectValueByKey('constructor', obj)).toBeUndefined()
+    expect(getObjectValueByKey('a.constructor', obj)).toBeUndefined()
+    expect(getObjectValueByKey('a.prototype', obj)).toBeUndefined()
+  })
+
+  it('fails closed on invalid validation regex without throwing', () => {
+    expect(checkStringRules('123', [{ pattern: '^\\d+$', message: 'num' }] as any)).toBe('')
+    expect(checkStringRules('abc', [{ pattern: '[', message: 'bad' }] as any)).toBe('bad')
+    expect(checkStringRules('', [{ required: true, message: 'req' }] as any)).toBe('req')
   })
 })

@@ -45,6 +45,16 @@ interface EventItem {
 
 const customEvents = feConfig.DEBUG_EVENTS ? feConfig.DEBUG_EVENTS : {}
 
+/** 拒绝原因可能是 Error/对象/未定义，统一转成可渲染的字符串文本 */
+const errorMessage = (reason: unknown): string | undefined => {
+  if (reason == null) return undefined
+  if (typeof reason === 'string') return reason
+  if (typeof reason === 'object' && typeof (reason as any).message === 'string') {
+    return (reason as any).message
+  }
+  return String(reason)
+}
+
 const events: EventItem = {
   setHeader({ event, config, value }): Promise<EventResult> {
     return new Promise((resolve, reject) => {
@@ -413,7 +423,7 @@ export function handleRequestEvent(
             result.list.push({
               status: 'error',
               event: eventItem.event,
-              message: item.reason,
+              message: errorMessage(item.reason),
             })
           }
         }
