@@ -3,6 +3,21 @@
 本项目记录所有值得注意的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [3.4.2] - 2026-12-29
+
+### Security
+
+- 分享流程补全 `shareKey` 传递并在分享链接中对 key 做 URL 编码，修复 Markdown 文档分享查看与文档切换后分享参数丢失。
+- `postMessage` 消息分发拒绝非对象负载与原型链键，`ErrorCard` 校验 iframe URL 协议并处理缺失 `baseURL`。
+- 调试事件名拒绝原型链键，非字符串值不再触发异常。
+
+### Fixed
+
+- 修正分享创建读取 `AppItem.key`、UIC 菜单节点 `appKey` 缺失与校验失败后仍提交的问题。
+- `ApiTreeSelect` 通过后端适配器加载菜单，修复 UIC Go/Rust 后端菜单加载。
+- 修复 `loadVoLteResourceList` 未 reject、`getObjectValueByKey` 空值遍历、`replaceStringByParam`/`replaceAppConfigKeys` 特殊替换模式、`textToHtml` 单换行与 Markdown 孤立 `h3` 等问题。
+- 新增 7 个回归测试文件，测试由 50 增至 69。
+
 ## [3.4.1] - 2026-11-05
 
 ### Security
