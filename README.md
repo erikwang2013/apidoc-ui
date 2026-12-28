@@ -55,7 +55,7 @@ UI 启动时请求 `GET {API_PREFIX}/ui/v1/capabilities`，按后端如实声明
 | 缓存           | 运行时管理                   | 运行时管理                        | 构建期物化，改文档后重新构建       |
 | 静态 UI        | 部署到站点 UI 目录           | `Config.UIPath`                   | `ui: UiMode::Vue` + `ui_path`      |
 
-> Go 的协议中继需对应编译 tag，Rust 需对应 feature，PHP 在缺少扩展时降级（如 curl 无 HTTP/3 则不提供 HTTP/3）。能力与配置细节见 [UIC-1 升级指南](docs/superpowers/guides/2026-10-26-uic1-upgrade.md)。
+> Go 的协议中继需对应编译 tag，Rust 需对应 feature，PHP 在缺少扩展时降级（如 curl 无 HTTP/3 则不提供 HTTP/3）。能力与配置细节见 [UIC-1 升级指南](docs/uic1-upgrade.md)。
 
 ## 技术栈
 
@@ -97,7 +97,7 @@ npm run check:package-ui                  # 自检：重复打包哈希一致且
 
 目标目录必须已存在且为空，或包含上一次 `uic1-ui` 包（`manifest.json`）；脚本不会创建目录，也不会覆盖其他非空目录。复制只覆盖、不删除旧文件，升级前先清空旧目录。脚本要求 bash ≥ 4.4 与 GNU coreutils（`sha256sum`、`sort -z`），macOS 需安装 GNU coreutils。
 
-`dist/uic1-ui/manifest.json` 记录 `version`、`builtAt`、`gitCommit` 与内容 `sha256`；`builtAt` 是打包时间，`SKIP_BUILD=1` 时 `gitCommit` 不保证是产物构建提交（脚本会校验构建版本与 `package.json` 一致）。同一份包部署到三端后 `sha256` 应保持一致。升级步骤、后端配置（`BACKEND`、Rust `ui`/`ui_path`、Go `UIPath`）、版本矩阵与回滚见 [UIC-1 升级指南](docs/superpowers/guides/2026-10-26-uic1-upgrade.md)。
+`dist/uic1-ui/manifest.json` 记录 `version`、`builtAt`、`gitCommit` 与内容 `sha256`；`builtAt` 是打包时间，`SKIP_BUILD=1` 时 `gitCommit` 不保证是产物构建提交（脚本会校验构建版本与 `package.json` 一致）。同一份包部署到三端后 `sha256` 应保持一致。升级步骤、后端配置（`BACKEND`、Rust `ui`/`ui_path`、Go `UIPath`）、版本矩阵与回滚见 [UIC-1 升级指南](docs/uic1-upgrade.md)。
 
 发布流程：同步更新 `package.json` / `package-lock.json` 与根目录 `VERSION`，推送到 `master` 后 `.github/workflows/release.yml` 会读取 `VERSION`，在 `v<版本>` tag 不存在时创建 tag 和 GitHub Release；也可在 Actions 中手动触发。
 
