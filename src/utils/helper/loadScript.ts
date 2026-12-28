@@ -1,19 +1,15 @@
 //动态加载外部js
 //@param RESOURCE_LIST 外部地址集合["address"]
-export function loadVoLteResourceList(RESOURCE_LIST) {
-  return new Promise((resolve) => {
-    RESOURCE_LIST.reduce((res, el) => res.then(() => loadScript(el)), Promise.resolve())
-      .then(() => {
-        resolve({})
-      })
-      .catch((error) => {
-        console.error('外呼VoLTE sdk 前置 js 资源加载失败:', error.name, error.message)
-        return Promise.reject(error)
-      })
-  })
+export function loadVoLteResourceList(RESOURCE_LIST: string[]) {
+  return RESOURCE_LIST.reduce((res, el) => res.then(() => loadScript(el)), Promise.resolve())
+    .then(() => ({}))
+    .catch((error) => {
+      console.error('外呼VoLTE sdk 前置 js 资源加载失败:', error.name, error.message)
+      throw error
+    })
 }
 
-function loadScript(url) {
+function loadScript(url: string) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script')
 

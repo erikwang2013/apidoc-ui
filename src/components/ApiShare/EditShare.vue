@@ -69,7 +69,7 @@
   import { useI18n } from '/@/hooks/useI18n'
   import apidocApi from '/@/api/apidocApi'
   import { getBackend } from '/@/backend/state'
-  import { GetAllApiMenusResult, ApiMenuItem } from '/@/api/apidocApi/types'
+  import { GetAllApiMenusResult } from '/@/api/apidocApi/types'
   import { IResponse } from '/@/utils/http/axios/type'
   import { CopyrightCircleOutlined, FolderOutlined } from '@ant-design/icons-vue'
   import type { TreeProps } from 'ant-design-vue'
@@ -77,7 +77,7 @@
   import { DeviceEnum } from '/@/enums/appEnum'
   import { ObjectType } from '/#/index'
   import { message } from 'ant-design-vue'
-  import { treeToList } from '/@/utils/helper/treeHelper'
+  import { attachAppKey, collectShareAppKeys } from './helper'
 
   const emit = defineEmits<{
     (event: 'reload'): void
@@ -92,7 +92,7 @@
   }
   const appFieldNames: TreeProps['fieldNames'] = {
     title: 'title',
-    key: 'appKey',
+    key: 'key',
     children: 'items',
   }
 
@@ -219,7 +219,7 @@
               key: appKey,
               appKey,
               title: (app && app.title) || appKey,
-              children: res.data,
+              children: attachAppKey(res.data, appKey),
             }
           })
         },
@@ -240,26 +240,15 @@
         formData.appKeys = state.appCheckedKeys
       } else {
         message.error(t('common.please.select') + t('apiShare.type.app'))
+        return
       }
     } else if (formData.type == 'api') {
       if (state.apiCheckedKeys && state.apiCheckedKeys.length) {
-        const apiList = treeToList<ApiMenuItem>(state.apiTreeData)
-        let appKeys: string[] = []
-        for (let i = 0; i < apiList.length; i++) {
-          const item = apiList[i]
-          const itemAppKey = item.appKey as string
-          if (
-            itemAppKey &&
-            state.apiCheckedKeys.includes(item.menuKey) &&
-            !appKeys.includes(itemAppKey)
-          ) {
-            appKeys.push(itemAppKey)
-          }
-        }
-        formData.appKeys = appKeys
+        formData.appKeys = collectShareAppKeys(state.apiTreeData, state.apiCheckedKeys)
         formData.apiKeys = state.apiCheckedKeys
       } else {
         message.error(t('common.please.select') + t('apiShare.type.api'))
+        return
       }
     }
     if (state.editKey) {

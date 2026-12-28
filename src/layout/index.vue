@@ -26,6 +26,7 @@
   import { isHttpUrl } from '/@/utils/helper'
   import { BackendDetectionError } from '/@/backend/detect'
   import { ApiMenusParams } from '/@/api/apidocApi/types'
+  import { dispatchServiceMessage } from './serviceMessage'
   import { useRoute, useRouter } from 'vue-router'
   const route = useRoute()
   const router = useRouter()
@@ -39,7 +40,8 @@
     },
     openTab: function (data) {
       // 仅允许 http/https 协议，防止 javascript:/data: 等注入
-      const url = data.params && data.params.url
+      const params = data && data.params
+      const url = params && params.url
       if (!isHttpUrl(url)) {
         return
       }
@@ -47,7 +49,7 @@
         name: 'IframePage',
         query: {
           url: url,
-          title: data.params.title,
+          title: params.title,
         },
       })
     },
@@ -59,10 +61,7 @@
       if (e.origin !== window.location.origin) {
         return
       }
-      const event = e.data.event
-      if (event && websiteServiceEvents[event]) {
-        websiteServiceEvents[event](e.data)
-      }
+      dispatchServiceMessage(e.data, websiteServiceEvents)
     },
     false,
   )

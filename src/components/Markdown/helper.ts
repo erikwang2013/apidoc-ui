@@ -79,7 +79,17 @@ function appendToParentNav(nav: any, parentIndex: number, newNav: any) {
   const index = findIndex(nav, {
     index: parentIndex,
   })
-  nav[index].children = nav[index].children.concat(newNav)
+  if (index > -1) {
+    nav[index].children = nav[index].children.concat(newNav)
+    return
+  }
+  // 无父级 h2 的孤立 h3（如文档以 ### 开头）按出现顺序保留为顶层节点
+  const insertAt = nav.findIndex((item: any) => item.index > newNav.index)
+  if (insertAt > -1) {
+    nav.splice(insertAt, 0, newNav)
+  } else {
+    nav.push(newNav)
+  }
 }
 
 function findIndex(arr: any, condition: any) {
@@ -95,4 +105,3 @@ function findIndex(arr: any, condition: any) {
   })
   return ret
 }
-

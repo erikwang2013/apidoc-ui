@@ -60,16 +60,12 @@
                   <a v-if="state.exportingKey !== item.key" @click="onExportDoc(item, 'pdf')">{{
                     t(`exportDoc.pdf`)
                   }}</a>
-                  <a
-                    v-if="state.exportingKey !== item.key"
-                    @click="onExportDoc(item, 'openapi')"
-                    >{{ t(`exportDoc.openapi`) }}</a
-                  >
-                  <a
-                    v-if="state.exportingKey !== item.key"
-                    @click="onExportDoc(item, 'postman')"
-                    >{{ t(`exportDoc.postman`) }}</a
-                  >
+                  <a v-if="state.exportingKey !== item.key" @click="onExportDoc(item, 'openapi')">{{
+                    t(`exportDoc.openapi`)
+                  }}</a>
+                  <a v-if="state.exportingKey !== item.key" @click="onExportDoc(item, 'postman')">{{
+                    t(`exportDoc.postman`)
+                  }}</a>
                   <a
                     v-for="(action, actionIndex) in appStore.serverConfig.share?.actions"
                     :key="actionIndex"
@@ -215,7 +211,7 @@
     if (url.indexOf('#') > -1) {
       url = url.split('#')[0]
     }
-    const link = url + '#home?shareKey=' + item.key
+    const link = url + '#home?shareKey=' + encodeURIComponent(item.key)
     copyTextToClipboard(link)
     message.success(t('common.copySuccess'))
   }

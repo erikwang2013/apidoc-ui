@@ -139,10 +139,13 @@
     await apidocStore.fetchDocsMenus(params)
   }
   const onReload = (opt: any = {}) => {
-    const params = {
+    const params: ApiMenusParams = {
       appKey: appStore.appKey,
       lang: route.query.lang ? (route.query.lang as string) : appStore.lang,
       ...opt,
+    }
+    if (appStore.shareKey) {
+      params.shareKey = appStore.shareKey
     }
     if (activeKey.value == 'api') {
       apidocStore.fetchApiMenus(params)
@@ -175,13 +178,17 @@
   }
   const onMdMenuSelect = (e: any) => {
     onHideSide()
+    const query: Record<string, string> = {
+      appKey: appStore.appKey,
+      key: e.key,
+      title: encodeURIComponent(e.item.title),
+    }
+    if (appStore.shareKey) {
+      query.shareKey = appStore.shareKey
+    }
     router.push({
       name: `MdDetail`,
-      query: {
-        appKey: appStore.appKey,
-        key: e.key,
-        title: encodeURIComponent(e.item.title),
-      },
+      query,
     })
   }
   defineExpose({
