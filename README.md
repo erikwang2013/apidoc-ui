@@ -3,7 +3,7 @@
 # ApiDoc UI
 
 [![Release](https://img.shields.io/github/v/release/erikwang2013/apidoc-ui?color=6C5CE7)](https://github.com/erikwang2013/apidoc-ui/releases)
-![Version](https://img.shields.io/badge/version-3.4.2-6C5CE7)
+![Version](https://img.shields.io/badge/version-3.4.3-6C5CE7)
 ![Backends](https://img.shields.io/badge/backends-PHP%20%7C%20Go%20%7C%20Rust-6C5CE7)
 ![UIC-1](https://img.shields.io/badge/UIC--1-contract%201.0-6C5CE7)
 
