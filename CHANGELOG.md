@@ -3,6 +3,22 @@
 本项目记录所有值得注意的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [3.4.4] - 2026-12-29
+
+### Security
+
+- `getObjectValueByKey` 拒绝 `__proto__`/`constructor`/`prototype` 键，阻断原型链读取。
+- `downloadFile` 校验下载 URL 协议并加 `noopener`；分享 `openUrl` 打开新窗口加 `noopener,noreferrer`。
+- 校验规则中的非法正则以校验失败处理，避免生成器与模板编辑页崩溃。
+
+### Fixed
+
+- 修复调试事件失败原因非字符串（Error/对象）时事件列表渲染崩溃；`textToHtml` 兼容非字符串输入。
+- 修复网络错误（无响应）时错误页 iframe 未构建，以及 URL 已带查询串时 POST 参数拼接错误。
+- 修复调试 Query 嵌套数组丢失父级前缀、全局 Body 参数未追加到 FormData、空 Body 的 formdata 接口调试抛错。
+- 导出 Blob 下载延迟回收 ObjectURL，避免下载被立即取消。
+- 新增 2 个回归测试文件并补充既有用例，测试由 69 增至 76。
+
 ## [3.4.3] - 2026-12-29
 
 ### Changed
